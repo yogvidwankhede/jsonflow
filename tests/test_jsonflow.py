@@ -158,10 +158,23 @@ class Config(unittest.TestCase):
 
     def test_server_command_always_applies_schemas(self):
         v2 = config.load(self.ROOT / "configs" / "v2.json")
-        for model in v2["models"]:
-            command = reproduce.server_command("sglang", v2, model, 1234)
-            self.assertIn("--mlx-enable-sampling", command)
-            self.assertEqual(model["revision"], command[command.index("--revision") + 1])
+        with tempfile.TemporaryDirectory() as empty:
+            for model in v2["models"]:
+                command = reproduce.server_command("sglang", v2, model, 1234, Path(empty))
+                self.assertIn("--mlx-enable-sampling", command)
+                self.assertEqual(model["repo"], command[command.index("--model-path") + 1])
+                self.assertEqual(model["revision"], command[command.index("--revision") + 1])
+
+    def test_a_cached_revision_is_served_from_disk(self):
+        # SGLang asks the Hub for the file list when given a repo id, which fails offline.
+        v2 = config.load(self.ROOT / "configs" / "v2.json")
+        model = {"name": "m", "repo": "org/m", "revision": "abc"}
+        with tempfile.TemporaryDirectory() as cache:
+            snapshot = Path(cache) / "models--org--m" / "snapshots" / "abc"
+            snapshot.mkdir(parents=True)
+            command = reproduce.server_command("sglang", v2, model, 1234, Path(cache))
+            self.assertEqual(str(snapshot), command[command.index("--model-path") + 1])
+            self.assertNotIn("--revision", command)
 
     def test_a_subset_of_arms_runs_without_the_others(self):
         item = REFUND.generate(1, seed=999)[0]
