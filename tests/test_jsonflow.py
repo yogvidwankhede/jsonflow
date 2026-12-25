@@ -1,9 +1,11 @@
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
+from unittest import mock
 from pathlib import Path
 
-from jsonflow import analyze, arms, config, experiment, reproduce, stats, tasks
+from jsonflow import analyze, arms, config, experiment, figure, pilot_check, reproduce, stats, tasks
 from jsonflow.validate import errors, last_json, lenient_correct, strict_correct
 
 REFUND = tasks.TASKS["refund"]
@@ -182,6 +184,55 @@ class Config(unittest.TestCase):
         self.assertEqual({"free", "schema"}, set(row["arms"]))
 
 
+class PilotCheck(unittest.TestCase):
+    def test_items_are_the_pilot_items(self):
+        items = pilot_check.items()
+        self.assertEqual(120, len(items))
+        self.assertEqual(
+            "Hi, I bought 5 of your camera units at $315 each. They were delivered 29 days ago and one "
+            "arrived damaged. I want my money back for the whole order.", items[0]["ticket"])
+        self.assertEqual({"refund_total": 0, "eligible": False}, items[119]["answer"])
+
+    def test_the_two_wordings_differ_only_in_text(self):
+        item = pilot_check.items()[0]
+        requests = pilot_check.requests(item["facts"])
+        self.assertEqual({"pilot_free", "pilot_schema", "v2_free", "v2_schema"}, set(requests))
+        self.assertIn("keys refund_total and eligible", requests["pilot_free"][0])
+        self.assertEqual(requests["pilot_free"][0], requests["pilot_schema"][0])
+        self.assertEqual(requests["v2_free"][0], requests["v2_schema"][0])
+        self.assertIsNone(requests["pilot_free"][1])
+        self.assertEqual(requests["pilot_schema"][1], requests["v2_schema"][1])
+
+
+class CommittedPilotCheck(unittest.TestCase):
+    def test_summary_matches_the_raw_replies(self):
+        out = Path(__file__).resolve().parents[1] / "results" / "v2" / "pilot_check"
+        if not (out / "summary.json").exists():
+            self.skipTest("no committed pilot check")
+        rows = experiment.read_rows(out / "replies.jsonl")
+        self.assertEqual(json.loads((out / "summary.json").read_text()),
+                         json.loads(json.dumps(pilot_check.summarize(rows))))
+
+
+class Figure(unittest.TestCase):
+    def test_one_labelled_bar_per_model_and_arm(self):
+        rates = {"free": {"strict": 0.25}, "schema": {"strict": 0.5}}
+        svg = figure.svg({"models": {"m1": {"n": 4, "arms": rates}, "m2": {"n": 4, "arms": rates}}})
+        ET.fromstring(svg)  # well-formed
+        self.assertEqual(4, svg.count('class="bar"'))
+        for text in ("m1 (n = 4)", "m2 (n = 4)", ">25<", ">50<", ">schema<"):
+            self.assertIn(text, svg)
+
+
+class FigureExtension(unittest.TestCase):
+    def test_a_newly_registered_arm_is_drawn_in_its_own_colour(self):
+        mine = arms.Arm(lambda task, head, reasoning: (head, None))
+        with mock.patch.dict(arms.ARMS, {"mine": mine}):
+            svg = figure.svg({"models": {"m": {"n": 1, "arms": {"mine": {"strict": 1.0}}}}})
+        self.assertIn(">mine<", svg)
+        self.assertIn(f'fill="{figure.FREE}"/>\n', svg.split('class="bar"')[1])
+
+
 class Results(unittest.TestCase):
     """The committed tables must be what the committed raw replies produce."""
 
@@ -192,6 +243,7 @@ class Results(unittest.TestCase):
         committed = json.loads((root / "summary.json").read_text())
         self.assertEqual(committed, json.loads(json.dumps(analyze.summarize(root))))
         self.assertEqual((root / "tables.md").read_text(), analyze.tables(committed))
+        self.assertEqual((root / "figure.svg").read_text(), figure.svg(committed))
 
 
 if __name__ == "__main__":

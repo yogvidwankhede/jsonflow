@@ -6,6 +6,7 @@ Rerunning continues where an interrupted run stopped. Set SGLANG to the `sglang`
 is not on PATH.
 """
 import argparse
+import contextlib
 import os
 import subprocess
 import time
@@ -45,7 +46,9 @@ def healthy(url):
         return False
 
 
-def serve_and_run(settings, model, port, only_tasks):
+@contextlib.contextmanager
+def served(settings, model, port):
+    """Serve `model` until the block ends; yields the server's URL."""
     url = f"http://127.0.0.1:{port}"
     if healthy(url):
         raise SystemExit(f"port {port} is already serving something")
@@ -60,7 +63,7 @@ def serve_and_run(settings, model, port, only_tasks):
                 if server.poll() is not None:
                     raise SystemExit(f"server exited; see {log_path}")
                 time.sleep(3)
-            experiment.run_model(url, settings, model["name"], only_tasks)
+            yield url
         finally:
             server.terminate()
             server.wait()
@@ -80,7 +83,8 @@ def main():
     if unknown:
         p.error(f"not in the config: {unknown}")
     for name in a.models or known:
-        serve_and_run(settings, known[name], a.port, a.tasks)
+        with served(settings, known[name], a.port) as url:
+            experiment.run_model(url, settings, name, a.tasks)
     analyze.write(settings["out"])
 
 

@@ -1,10 +1,10 @@
-"""Turn the raw replies into summary.json and tables.md, following ANALYSIS_PLAN.md."""
+"""Turn the raw replies into summary.json, tables.md and figure.svg, following ANALYSIS_PLAN.md."""
 import argparse
 import json
 import statistics
 from pathlib import Path
 
-from . import arms, stats, tasks
+from . import arms, figure, stats, tasks
 from .experiment import PIPELINE_ARMS, read_rows
 
 CONFIRMATORY = {"H1": ("free", "schema"), "H2": ("schema", "schema_field"),
@@ -134,6 +134,7 @@ def write(root):
     summary = summarize(root)
     (root / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     (root / "tables.md").write_text(tables(summary))
+    (root / "figure.svg").write_text(figure.svg(summary))
     print(tables(summary))
 
 
