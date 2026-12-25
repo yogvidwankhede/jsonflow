@@ -62,7 +62,8 @@ builders that append `json.dumps(task.answer_schema)` to `answer_prompt(task, he
 
 ### 4. Why does key order matter?
 `schema_flipped` puts the boolean or the second key first. Order was not counterbalanced against
-which key is the harder one. Add a task whose two answer keys are both derived, and run both
+which key is the harder one, yet it explains the pilot's drop (see the report, post hoc). Run the
+pilot wording and several paraphrases in both orders on all models, as a planned test. Add a task whose two answer keys are both derived, and run both
 orders.
 
 ### 5. How sensitive is the unconstrained baseline to wording?

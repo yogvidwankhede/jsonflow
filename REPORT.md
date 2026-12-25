@@ -14,6 +14,8 @@ leaves no room to reason, with four tasks, 400 items and four models on SGLang's
 - So the pre-registered rule returns "supported" for three models. It should be read narrowly: it
   shows that answer-only decisions are limited by the lack of reasoning, **not** that the schema
   caused a loss, because there was no loss to explain.
+- **The pilot's drop depended on wording and key order.** It returns with the pilot's prompt, and
+  forcing the other key order removes it (post hoc, one model and task).
 
 No claim of novelty is made. See [Related work](#related-work).
 
@@ -98,7 +100,32 @@ Its free replies mostly use the wrong keys, and many of its long replies hit the
 (321 of 400 in `free_field`). Its +15.5 on H1 is the schema supplying the format.
 
 ## What happened to the pilot
-<!-- PILOT -->
+This check was not planned. It asks Qwen3-0.6B the pilot's 120 `refund` items with the true
+facts, in the pilot's prompt wording and in this run's
+([jsonflow/pilot_check.py](jsonflow/pilot_check.py),
+[summary](results/v2/pilot_check/summary.json)). Strict correct:
+
+| Wording | Free | Schema (`refund_total` first) | Schema (`eligible` first) |
+|---|---|---|---|
+| Pilot | 34.2% | 14.2% | 35.0% |
+| This run | 5.8% | 5.8% | not run |
+
+- **The drop is real under the pilot's wording:** -20.0 points [-28.3, -11.7].
+- **It is gone under this run's wording.** The two differ by little more than "with the keys
+  refund_total and eligible" against "with the keys refund_total, eligible". Without a schema
+  that change moves accuracy by 28.3 points [+20.0, +37.5].
+- **Forced key order accounts for it.** With the pilot's wording the unconstrained model put
+  `eligible` first in 112 of 120 replies, while the schema forced `refund_total` first. After
+  seeing this, one more arm forced `eligible` first: it recovered +20.8 points [+12.5, +30.0]
+  and matched the unconstrained reply rate. With this run's wording the unconstrained model put
+  `refund_total` first in all 120 replies, so the schema changed nothing about the order.
+- Under this run's wording 110 of the 120 free replies were not parsable JSON, mostly the
+  arithmetic-as-a-value failure.
+
+A likely reading is that committing to a total before deciding eligibility is what hurts, which
+would be a narrow form of "no room to reason": the boolean acts as one step of reasoning. This
+rests on one model, one task and an arm added after looking at replies, so it is a lead to test,
+not a result.
 
 ## Deviations from the plan
 - **Model loading.** One model could not be served offline by repository name, so the harness
@@ -110,7 +137,7 @@ Its free replies mostly use the wrong keys, and many of its long replies hit the
 - **Interrupted schedule.** The machine was shared, so the run was spread over a day with the
   server restarted between parts. The harness resumes from the saved replies.
 - **Added after seeing the data**, and descriptive only: the figure, the most-common-answer
-  baseline and the pilot check above.
+  baseline and the pilot check above, including its reversed-order arm.
 
 ## Limits
 - **The decision rule was too weak.** It did not require the drop (H1) before calling the

@@ -1,7 +1,9 @@
 """Post hoc: why the pilot's drop did not reappear. Exploratory, not part of the analysis plan.
 
 The pilot's 120 refund items are asked again, free and with the schema, in the pilot's prompt
-wording and in this run's wording, on the server settings of this run.
+wording and in this run's wording, on the server settings of this run. The replies to the pilot's
+wording put `eligible` first while its schema forces `refund_total` first, so one more arm
+forces the reverse order.
 
     python -m jsonflow.pilot_check configs/v2.json
 """
@@ -21,6 +23,7 @@ If eligible, refund_total is units times unit_price, otherwise 0.
 Facts: {facts}
 Reply with JSON only, with the keys refund_total and eligible."""
 COMPARISONS = {"pilot wording: schema - free": ("pilot_free", "pilot_schema"),
+               "pilot wording: flipped schema - schema": ("pilot_schema", "pilot_flipped"),
                "v2 wording: schema - free": ("v2_free", "v2_schema"),
                "free: pilot wording - v2 wording": ("v2_free", "pilot_free")}
 
@@ -38,6 +41,7 @@ def items():
 def requests(facts):
     pilot = PILOT_PROMPT.format(facts=json.dumps(facts))
     return {"pilot_free": (pilot, None), "pilot_schema": (pilot, REFUND.answer_schema),
+            "pilot_flipped": (pilot, arms.schema_flipped(REFUND, "", None)[1]),
             "v2_free": arms.request("free", REFUND, facts), "v2_schema": arms.request("schema", REFUND, facts)}
 
 

@@ -196,12 +196,19 @@ class PilotCheck(unittest.TestCase):
     def test_the_two_wordings_differ_only_in_text(self):
         item = pilot_check.items()[0]
         requests = pilot_check.requests(item["facts"])
-        self.assertEqual({"pilot_free", "pilot_schema", "v2_free", "v2_schema"}, set(requests))
+        self.assertEqual({"pilot_free", "pilot_schema", "pilot_flipped", "v2_free", "v2_schema"}, set(requests))
         self.assertIn("keys refund_total and eligible", requests["pilot_free"][0])
         self.assertEqual(requests["pilot_free"][0], requests["pilot_schema"][0])
         self.assertEqual(requests["v2_free"][0], requests["v2_schema"][0])
         self.assertIsNone(requests["pilot_free"][1])
         self.assertEqual(requests["pilot_schema"][1], requests["v2_schema"][1])
+
+    def test_the_flipped_arm_only_changes_the_order_the_schema_forces(self):
+        requests = pilot_check.requests(pilot_check.items()[0]["facts"])
+        (prompt, flipped), (_, original) = requests["pilot_flipped"], requests["pilot_schema"]
+        self.assertEqual(prompt, requests["pilot_schema"][0])
+        self.assertEqual(["eligible", "refund_total"], list(flipped["properties"]))
+        self.assertEqual(original["properties"], flipped["properties"])
 
 
 class CommittedPilotCheck(unittest.TestCase):

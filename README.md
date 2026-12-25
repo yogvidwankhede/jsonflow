@@ -15,9 +15,13 @@ its decision is right, on support-ticket tasks served by SGLang's MLX backend.
 
 ![Strict correct rate by arm for each model](results/v2/figure.svg)
 
-- **The schema itself did not lower accuracy.** Schema minus free, same prompt: +15.5
+- **In the planned run, the schema itself did not lower accuracy.** Schema minus free, same prompt: +15.5
   [+12.0, +19.0], +3.8 [+1.8, +5.8], +0.0 and +1.8 [+0.5, +3.2] points (the last is not
-  significant after correction). The pilot had found a fall from 27% to 13%.
+  significant after correction).
+- **The pilot's opposite finding traces to key order.** With the pilot's prompt
+  wording the schema still costs 20.0 points [11.7, 28.3] on its items, because it forces the total
+  to be written before the eligibility decision. Forcing the other order recovers 20.8 points. This
+  check is post hoc, on one model and task.
 - **Answer-only replies are the bottleneck for the Qwen models.** A reasoning field ahead of the
   answer adds +39.8 [+33.2, +46.0], +45.0 [+39.2, +50.5] and +11.2 [+8.2, +14.2] points.
 - **It backfires on SmolLM2-135M:** -14.5 [-18.0, -11.0]. That model is at floor; on one task it
