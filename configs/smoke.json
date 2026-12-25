@@ -1,0 +1,50 @@
+{
+ "out": "results/smoke",
+ "n": 2,
+ "seed": 999,
+ "max_tokens": 768,
+ "tasks": [
+  "refund",
+  "credit",
+  "warranty",
+  "priority"
+ ],
+ "arms": [
+  "free",
+  "schema",
+  "schema_flipped",
+  "free_field",
+  "schema_field",
+  "free_cot",
+  "reason_then_format"
+ ],
+ "pipeline": true,
+ "server_args": [
+  "--mlx-enable-sampling",
+  "--disable-decode-cuda-graph",
+  "--disable-prefill-cuda-graph",
+  "--disable-radix-cache"
+ ],
+ "models": [
+  {
+   "name": "SmolLM2-135M-Instruct",
+   "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+   "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  {
+   "name": "Qwen3-0.6B",
+   "repo": "Qwen/Qwen3-0.6B",
+   "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+  },
+  {
+   "name": "Qwen3.5-0.8B",
+   "repo": "Qwen/Qwen3.5-0.8B",
+   "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+  },
+  {
+   "name": "Qwen3.5-9B-4bit",
+   "repo": "mlx-community/Qwen3.5-9B-4bit",
+   "revision": "8b2b98c00a6b4d291155e4890773ca8f769aee53"
+  }
+ ]
+}
