@@ -1,0 +1,6 @@
+[2026-12-24 19:42:08 PID13605] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 76, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cpu graph: False, input throughput (token/s): 3.43
+[2026-12-24 19:42:08 PID13605] Grammar accept_token failed for req 6ede74fb63a948a2b7e3407666e88b48 with token [8153]: Tokens not accepted: 8153
+Accepted tokens: [515, 220, 330, 3031, 788, 330, 24910]
+Key string: {"type": "object", "properties": {"product": {"type": "string", "enum": ["router", "laptop", "printer", "camera"]}, "units": {"type": "integer", "minimum": 1, "maximum": 20}, "unit_price": {"type": "integer", "minimum": 1, "maximum": 2000}, "days_since_delivery": {"type": "integer", "minimum": 0, "maximum": 365}}, "required": ["product", "units", "unit_price", "days_since_delivery"], "additionalProperties": false}
+[2026-12-24 19:42:08] INFO:     127.0.0.1:49749 - "POST /v1/chat/completions HTTP/1.1" 500 Internal Server Error
+[2026-12-24 19:42:08 PID13605] Decode batch, #running-req: 1, #token: 0, token usage: 0.00, cpu graph: False, gen throughput (token/s): 128.85, #queue-req: 0
