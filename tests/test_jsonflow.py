@@ -233,6 +233,12 @@ class FigureExtension(unittest.TestCase):
         self.assertIn(f'fill="{figure.FREE}"/>\n', svg.split('class="bar"')[1])
 
 
+class Baseline(unittest.TestCase):
+    def test_majority_is_the_share_of_the_most_common_gold_answer(self):
+        answers = [{"a": 1}, {"a": 2}, {"a": 1}, {"a": 1}]
+        self.assertEqual(analyze.majority_share(answers), 0.75)
+
+
 class Results(unittest.TestCase):
     """The committed tables must be what the committed raw replies produce."""
 

@@ -1,0 +1,60 @@
+{
+ "n": 100,
+ "seed": 2026,
+ "max_tokens": 768,
+ "arms": [
+  "free",
+  "schema",
+  "schema_flipped",
+  "free_field",
+  "schema_field",
+  "free_cot",
+  "reason_then_format"
+ ],
+ "pipeline": true,
+ "server_args": [
+  "--mlx-enable-sampling",
+  "--disable-decode-cuda-graph",
+  "--disable-prefill-cuda-graph",
+  "--disable-radix-cache"
+ ],
+ "model": {
+  "name": "Qwen3.5-0.8B",
+  "repo": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17"
+ },
+ "tasks": {
+  "refund": {
+   "seconds": 435.2,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "credit": {
+   "seconds": 540.3,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "warranty": {
+   "seconds": 502.0,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "priority": {
+   "seconds": 567.2,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  }
+ }
+}

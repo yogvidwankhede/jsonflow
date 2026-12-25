@@ -21,6 +21,7 @@ comparison needs no model.
 
 ## Start a new run
 1. Write down the hypotheses and the decision rule first, as in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
+   Make the rule require the effect you set out to explain; the rule of the second run did not.
 2. Copy `configs/v2.json` to `configs/<name>.json`. Set a new `out` directory and a new `seed`:
    the items of seed 2026 have now been looked at.
 3. Try it on a few items: `python3 -m jsonflow.reproduce configs/smoke.json`.
@@ -76,4 +77,5 @@ in the [README](README.md).
 
 ### 7. Do the findings survive harder, less templated tickets?
 All tickets come from one template per task and state every fact. Add a task with distractor
-facts or a fact that must be inferred, and keep the gold answer computed by code.
+facts or a fact that must be inferred, and keep the gold answer computed by code. Harder tasks are
+also needed for the 9B model, which reaches 100% in every arm with room to reason.
