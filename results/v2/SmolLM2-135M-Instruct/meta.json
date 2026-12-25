@@ -1,0 +1,60 @@
+{
+ "n": 100,
+ "seed": 2026,
+ "max_tokens": 768,
+ "arms": [
+  "free",
+  "schema",
+  "schema_flipped",
+  "free_field",
+  "schema_field",
+  "free_cot",
+  "reason_then_format"
+ ],
+ "pipeline": true,
+ "server_args": [
+  "--mlx-enable-sampling",
+  "--disable-decode-cuda-graph",
+  "--disable-prefill-cuda-graph",
+  "--disable-radix-cache"
+ ],
+ "model": {
+  "name": "SmolLM2-135M-Instruct",
+  "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+ },
+ "tasks": {
+  "refund": {
+   "seconds": 361.4,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "credit": {
+   "seconds": 659.2,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "warranty": {
+   "seconds": 585.8,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "priority": {
+   "seconds": 205.7,
+   "repeat_check": {
+    "arm": "schema",
+    "identical": 20,
+    "of": 20
+   }
+  }
+ }
+}

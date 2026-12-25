@@ -1,0 +1,52 @@
+{
+ "n": 120,
+ "strict": {
+  "pilot_free": 0.3416666666666667,
+  "pilot_schema": 0.14166666666666666,
+  "pilot_flipped": 0.35,
+  "v2_free": 0.058333333333333334,
+  "v2_schema": 0.058333333333333334
+ },
+ "comparisons": {
+  "pilot wording: schema - free": {
+   "difference": -0.2,
+   "ci": [
+    -0.2833333333333333,
+    -0.11666666666666667
+   ],
+   "gained": 4,
+   "lost": 28,
+   "p": 1.9301194697618484e-05
+  },
+  "pilot wording: flipped schema - schema": {
+   "difference": 0.20833333333333334,
+   "ci": [
+    0.125,
+    0.3
+   ],
+   "gained": 29,
+   "lost": 4,
+   "p": 1.0928604751825333e-05
+  },
+  "v2 wording: schema - free": {
+   "difference": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "gained": 0,
+   "lost": 0,
+   "p": 1.0
+  },
+  "free: pilot wording - v2 wording": {
+   "difference": 0.2833333333333333,
+   "ci": [
+    0.2,
+    0.375
+   ],
+   "gained": 36,
+   "lost": 2,
+   "p": 5.398760549724102e-09
+  }
+ }
+}

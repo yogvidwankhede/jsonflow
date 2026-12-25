@@ -1,10 +1,11 @@
-"""Turn the raw replies into summary.json and tables.md, following ANALYSIS_PLAN.md."""
+"""Turn the raw replies into summary.json, tables.md and figure.svg, following ANALYSIS_PLAN.md."""
 import argparse
+import collections
 import json
 import statistics
 from pathlib import Path
 
-from . import arms, stats, tasks
+from . import arms, figure, stats, tasks
 from .experiment import PIPELINE_ARMS, read_rows
 
 CONFIRMATORY = {"H1": ("free", "schema"), "H2": ("schema", "schema_field"),
@@ -27,6 +28,12 @@ def arm_summary(results):
             "median_tokens": statistics.median(r["tokens"] for r in results)}
 
 
+def majority_share(answers):
+    """What always giving the most common gold answer would score."""
+    counts = collections.Counter(json.dumps(a, sort_keys=True) for a in answers)
+    return counts.most_common(1)[0][1] / len(answers)
+
+
 def model_summary(directory):
     meta = json.loads((directory / "meta.json").read_text())
     by_task = {name: read_rows(directory / f"{name}.jsonl") for name in tasks.TASKS if name in meta["tasks"]}
@@ -46,6 +53,8 @@ def model_summary(directory):
                    and {"schema", "schema_field"} <= set(present)] for flag in (True, False)}
     return {
         "n": len(rows),
+        "majority_baseline": {name: majority_share([i["answer"] for i in tasks.TASKS[name].generate(
+            meta["n"], meta["seed"])[:len(group)]]) for name, group in by_task.items() if group},
         "repeat_check": {k: sum(t["repeat_check"][k] for t in meta["tasks"].values()) for k in ("identical", "of")},
         "arms": {arm: arm_summary(column_rows) for arm in present
                  for column_rows in [[r["arms"][arm] for r in rows]]},
@@ -117,6 +126,8 @@ def tables(summary):
            table(["Model", "Task", *(f"`{a}`" for a in present)],
                  [[m, t, *(f"{100 * r[a]:.0f}" for a in present)]
                   for m in names for t, r in models[m]["per_task"].items()]),
+           "## Always giving the most common gold answer (%)\n",
+           table(["Task", "Correct"], [[t, f"{100 * v:.0f}"] for t, v in models[names[0]]["majority_baseline"].items()]),
            "## Replies (truncated at max_tokens / server errors / median completion tokens)\n",
            table(["Arm", *names],
                  [[f"`{a}`", *("{truncated} / {errors} / {median_tokens:g}".format(**models[m]["arms"][a])
@@ -134,6 +145,7 @@ def write(root):
     summary = summarize(root)
     (root / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     (root / "tables.md").write_text(tables(summary))
+    (root / "figure.svg").write_text(figure.svg(summary))
     print(tables(summary))
 
 
