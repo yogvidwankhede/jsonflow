@@ -26,9 +26,11 @@ token mask. Requests whose natural output leaves the schema fail with HTTP 500
 [results/grammar_failure_overlap_on.txt](results/grammar_failure_overlap_on.txt).
 
 ## Run
-    SGLANG_USE_MLX=1 sglang serve --model-path Qwen/Qwen3-0.6B --mlx-enable-sampling \
-        --disable-decode-cuda-graph --disable-prefill-cuda-graph --port 30000
-    python -m jsonflow.experiment --model Qwen/Qwen3-0.6B
+The table above came from the harness at commit `a88f626`. A larger second run is specified in
+[ANALYSIS_PLAN.md](ANALYSIS_PLAN.md):
+
+    SGLANG=/path/to/sglang make reproduce    # serves each model in configs/v2.json and runs it
+    make test
 
 ## Limits
-One very small model and one synthetic task. Larger models may behave differently.
+The pilot covers one very small model and one synthetic task.

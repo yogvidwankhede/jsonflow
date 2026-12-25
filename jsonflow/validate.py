@@ -1,18 +1,17 @@
-"""A validator for the JSON Schema subset the pipeline uses, and tolerant JSON extraction."""
+"""Reply parsing and scoring, with a validator for the JSON Schema subset the tasks use."""
 import json
 
 
-def extract_json(text):
-    """First JSON object in the text, or None. Models often wrap it in prose or code fences."""
-    decoder = json.JSONDecoder()
-    for start, char in enumerate(text):
-        if char == "{":
-            try:
-                value, _ = decoder.raw_decode(text[start:])
-                return value
-            except ValueError:
-                continue
-    return None
+def last_json(text):
+    """The last top-level JSON object in the text, or None. Replies that reason first end with it."""
+    decoder, found, start = json.JSONDecoder(), None, text.find("{")
+    while start != -1:
+        try:
+            found, end = decoder.raw_decode(text, start)
+        except ValueError:
+            end = start + 1
+        start = text.find("{", end)
+    return found
 
 
 def errors(value, schema):
@@ -37,3 +36,19 @@ def errors(value, schema):
     if "maximum" in schema and value > schema["maximum"]:
         return ["above maximum"]
     return []
+
+
+def lenient_correct(text, gold):
+    """Every gold key holds the gold value with the gold type; other keys are ignored."""
+    value = last_json(text)
+    return isinstance(value, dict) and all(
+        k in value and type(value[k]) is type(v) and value[k] == v for k, v in gold.items())
+
+
+def strict_correct(text, gold, schema):
+    """The reply's object, without its reasoning, is schema-valid and equal to the gold answer."""
+    value = last_json(text)
+    if not isinstance(value, dict):
+        return False
+    value = {k: v for k, v in value.items() if k != "reasoning"}
+    return not errors(value, schema) and value == gold

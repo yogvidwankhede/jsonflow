@@ -1,35 +1,184 @@
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from jsonflow import pipeline, tasks
-from jsonflow.experiment import summarize
-from jsonflow.validate import errors, extract_json
+from jsonflow import analyze, arms, config, experiment, reproduce, stats, tasks
+from jsonflow.validate import errors, last_json, lenient_correct, strict_correct
+
+REFUND = tasks.TASKS["refund"]
 
 
-class JsonflowTests(unittest.TestCase):
-    def test_extracts_json_from_fenced_prose(self):
-        self.assertEqual({"a": {"b": 1}}, extract_json('Sure!\n```json\n{"a": {"b": 1}}\n```'))
-        self.assertIsNone(extract_json("no json {here"))
+def oracle(item, task):
+    """A model that always answers correctly, in whatever shape the request asks for."""
+    def generate(prompt, schema):
+        if "with the keys " + ", ".join(task.facts_schema["properties"]) in prompt:
+            text = json.dumps(item["facts"])
+        elif schema and "reasoning" in schema["properties"]:
+            text = json.dumps({"reasoning": "r", **item["answer"]})
+        else:
+            text = json.dumps(item["answer"])
+        return {"text": text, "finish_reason": "stop", "tokens": 1, "error": None}
+    return generate
+
+
+class Parsing(unittest.TestCase):
+    def test_last_top_level_object_wins(self):
+        text = 'First guess {"a": 1}. Final:\n```json\n{"a": {"b": 2}}\n```'
+        self.assertEqual({"a": {"b": 2}}, last_json(text))
+        self.assertIsNone(last_json("no json {here"))
 
     def test_validator_rejects_wrong_types_and_extras(self):
         bad = {"refund_total": True, "eligible": "yes", "note": 1}
-        self.assertEqual(3, len(errors(bad, tasks.DECIDE)))
-        self.assertEqual([], errors({"refund_total": 0, "eligible": False}, tasks.DECIDE))
+        self.assertEqual(3, len(errors(bad, REFUND.answer_schema)))
 
-    def test_perfect_model_scores_perfectly(self):
-        item = tasks.generate(1)[0]
-        replies = iter([json.dumps(item["facts"]), json.dumps(item["decision"])])
-        result = pipeline.run(lambda *_: next(replies), item, tasks.EXTRACT, tasks.DECIDE)
-        self.assertTrue(result["extract_correct"] and result["decide_correct"])
+    def test_strict_ignores_only_the_reasoning_key(self):
+        gold = {"refund_total": 0, "eligible": False}
+        reply = json.dumps({"reasoning": "late", **gold})
+        self.assertTrue(strict_correct(reply, gold, REFUND.answer_schema))
+        extra = json.dumps({"note": "x", **gold})
+        self.assertFalse(strict_correct(extra, gold, REFUND.answer_schema))
+        self.assertTrue(lenient_correct(extra, gold))
 
-    def test_invalid_extraction_stops_the_pipeline(self):
-        result = pipeline.run(lambda *_: "sorry", tasks.generate(1)[0], tasks.EXTRACT, tasks.DECIDE)
-        self.assertEqual((False, False), (result["extract_valid"], result["decide_valid"]))
+    def test_lenient_still_requires_the_gold_type(self):
+        self.assertFalse(lenient_correct('{"eligible": 0}', {"eligible": False}))
 
-    def test_summary_counts_discordant_pairs(self):
-        row = {"extract_valid": True, "extract_correct": True, "decide_valid": True, "decide_correct": True}
-        s = summarize([dict(row, decide_correct=False)], [row])
-        self.assertEqual(1, s["decide_correct"]["only_constrained"])
+
+class Tasks(unittest.TestCase):
+    def test_items_are_deterministic_and_gold_answers_fit_their_schema(self):
+        for task in tasks.TASKS.values():
+            items = task.generate(50, seed=999)
+            self.assertEqual(items, task.generate(50, seed=999), task.name)
+            for item in items:
+                self.assertEqual([], errors(item["answer"], task.answer_schema), task.name)
+                self.assertEqual([], errors(item["facts"], task.facts_schema), task.name)
+
+    def test_both_sides_of_every_rule_occur(self):
+        for task in tasks.TASKS.values():
+            items = task.generate(100, seed=2026)
+            for key in task.answer_schema["properties"]:
+                self.assertGreater(len({i["answer"][key] for i in items}), 1, (task.name, key))
+
+    def test_credit_is_capped(self):
+        self.assertEqual({"credit": 30, "eligible": True},
+                         tasks.credit_answer(promised_days=2, actual_days=12, per_day=5, cap=30))
+        self.assertEqual({"credit": 0, "eligible": False},
+                         tasks.credit_answer(promised_days=5, actual_days=4, per_day=5, cap=30))
+
+
+class Arms(unittest.TestCase):
+    def test_every_arm_scores_an_oracle_as_correct(self):
+        for task in tasks.TASKS.values():
+            item = task.generate(1, seed=999)[0]
+            row = experiment.run_item(oracle(item, task), task, item)
+            self.assertEqual(set(arms.ARMS) | set(experiment.PIPELINE_ARMS), set(row["arms"]))
+            for name, result in row["arms"].items():
+                self.assertTrue(result["strict"], (task.name, name))
+
+    def test_schema_arm_reuses_the_free_prompt(self):
+        item = REFUND.generate(1, seed=999)[0]
+        free = arms.request("free", REFUND, item["facts"])
+        schema = arms.request("schema", REFUND, item["facts"])
+        flipped = arms.request("schema_flipped", REFUND, item["facts"])
+        self.assertEqual(free[0], schema[0])
+        self.assertEqual(free[0], flipped[0])
+        self.assertIsNone(free[1])
+        self.assertEqual(list(schema[1]["properties"])[::-1], list(flipped[1]["properties"]))
+
+    def test_reasoning_field_comes_first(self):
+        prompt, schema = arms.request("schema_field", REFUND, {})
+        self.assertEqual("reasoning", list(schema["properties"])[0])
+        self.assertEqual("reasoning", schema["required"][0])
+
+    def test_reason_then_format_sees_the_free_reasoning(self):
+        seen = []
+        def generate(prompt, schema):
+            seen.append(prompt)
+            return {"text": "WORKING-MARKER", "finish_reason": "stop", "tokens": 1, "error": None}
+        experiment.run_item(generate, REFUND, REFUND.generate(1, seed=999)[0])
+        self.assertEqual(1, sum("WORKING-MARKER" in p for p in seen))
+
+
+class Stats(unittest.TestCase):
+    def test_mcnemar_known_value(self):
+        self.assertAlmostEqual(0.0009765625 * 2, stats.mcnemar_exact(10, 0))
+        self.assertEqual(1.0, stats.mcnemar_exact(0, 0))
+
+    def test_holm_is_monotone_and_capped(self):
+        self.assertEqual([0.03, 0.08, 0.08], [round(p, 6) for p in stats.holm([0.01, 0.04, 0.05])])
+        self.assertEqual([1.0, 1.0], stats.holm([0.9, 0.8]))
+
+    def test_paired_difference_and_interval(self):
+        a, b = [False] * 80 + [True] * 20, [True] * 100
+        result = stats.compare(a, b)
+        self.assertEqual((80, 0), (result["gained"], result["lost"]))
+        self.assertAlmostEqual(0.8, result["difference"])
+        self.assertLess(result["ci"][0], 0.8)
+        self.assertGreater(result["ci"][1], 0.8)
+
+    def test_decision_rule(self):
+        self.assertEqual("supported", analyze.verdict(True, True))
+        self.assertEqual("partly supported", analyze.verdict(False, True))
+        self.assertEqual("not supported", analyze.verdict(False, False))
+
+
+class Running(unittest.TestCase):
+    def test_interrupted_run_resumes_without_repeating_items(self):
+        calls = []
+        def generate(prompt, schema):
+            calls.append(1)
+            return {"text": "", "finish_reason": "stop", "tokens": 0, "error": None}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "refund.jsonl"
+            experiment.run_task(generate, REFUND, 2, 999, path)
+            first = len(calls)
+            path.write_text(path.read_text() + '{"id": 2, "ar')  # a write cut short
+            experiment.run_task(generate, REFUND, 3, 999, path)
+            self.assertEqual(first + first // 2, len(calls))
+            self.assertEqual([0, 1, 2], [r["id"] for r in experiment.read_rows(path)])
+
+
+class Config(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_committed_configs_are_valid_and_match_the_plan(self):
+        for path in sorted((self.ROOT / "configs").glob("*.json")):
+            config.load(path)
+        v2 = config.load(self.ROOT / "configs" / "v2.json")
+        self.assertEqual((100, 2026, 768), (v2["n"], v2["seed"], v2["max_tokens"]))
+        self.assertEqual(list(arms.ARMS), v2["arms"])
+        self.assertEqual(list(tasks.TASKS), v2["tasks"])
+        self.assertEqual(4, len(v2["models"]))
+
+    def test_unknown_names_and_unmet_dependencies_are_rejected(self):
+        good = json.loads((self.ROOT / "configs" / "v2.json").read_text())
+        for change in ({"tasks": ["nope"]}, {"arms": ["reason_then_format"]}, {"typo": 1}):
+            with self.assertRaises(ValueError, msg=change):
+                config.check({**good, **change})
+
+    def test_server_command_always_applies_schemas(self):
+        v2 = config.load(self.ROOT / "configs" / "v2.json")
+        for model in v2["models"]:
+            command = reproduce.server_command("sglang", v2, model, 1234)
+            self.assertIn("--mlx-enable-sampling", command)
+            self.assertEqual(model["revision"], command[command.index("--revision") + 1])
+
+    def test_a_subset_of_arms_runs_without_the_others(self):
+        item = REFUND.generate(1, seed=999)[0]
+        row = experiment.run_item(oracle(item, REFUND), REFUND, item, ["free", "schema"], with_pipeline=False)
+        self.assertEqual({"free", "schema"}, set(row["arms"]))
+
+
+class Results(unittest.TestCase):
+    """The committed tables must be what the committed raw replies produce."""
+
+    def test_committed_summary_matches_raw_results(self):
+        root = Path(__file__).resolve().parents[1] / "results" / "v2"
+        if not (root / "summary.json").exists():
+            self.skipTest("no committed run")
+        committed = json.loads((root / "summary.json").read_text())
+        self.assertEqual(committed, json.loads(json.dumps(analyze.summarize(root))))
+        self.assertEqual((root / "tables.md").read_text(), analyze.tables(committed))
 
 
 if __name__ == "__main__":
