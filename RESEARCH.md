@@ -60,11 +60,11 @@ Then add an arm that forbids markdown in the prompt, without a schema.
 The prompts here name the keys but do not show the schema. Add `schema_shown` and `free_shown`
 builders that append `json.dumps(task.answer_schema)` to `answer_prompt(task, head)`.
 
-### 4. Why does key order matter?
-`schema_flipped` puts the boolean or the second key first. Order was not counterbalanced against
-which key is the harder one, yet it explains the pilot's drop (see the report, post hoc). Run the
-pilot wording and several paraphrases in both orders on all models, as a planned test. Add a task whose two answer keys are both derived, and run both
-orders.
+### 4. Why does key order matter, and why does it reverse?
+The [key-order study](docs/writeup.md) found gains on some models and `credit` going the other way,
+and a 4-bit Qwen3-0.6B that reverses the original cell. No model needed to start: split the replies
+in `results/key_order` by gold decision and see which value each order gets wrong. Then plan a run
+with answers whose two keys have the same type, to separate order from type.
 
 ### 5. How sensitive is the unconstrained baseline to wording?
 `jsonflow/pilot_check.py` compares two wordings. Extend `requests` to a set of paraphrases, chosen
