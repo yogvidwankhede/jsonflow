@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it."
+title: jsonflow
+authors:
+  - given-names: Yogvid
+    family-names: Wankhede
+license: Apache-2.0
+repository-code: "https://github.com/yogvidwankhede/jsonflow"
+version: 0.1.0
