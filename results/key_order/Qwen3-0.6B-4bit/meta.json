@@ -1,0 +1,42 @@
+{
+ "n": 100,
+ "seed": 4051,
+ "max_tokens": 128,
+ "server_args": [
+  "--mlx-enable-sampling",
+  "--disable-decode-cuda-graph",
+  "--disable-prefill-cuda-graph",
+  "--disable-radix-cache"
+ ],
+ "model": {
+  "name": "Qwen3-0.6B-4bit",
+  "repo": "mlx-community/Qwen3-0.6B-4bit",
+  "revision": "73e3e38d981303bc594367cd910ea6eb48349da8"
+ },
+ "tasks": {
+  "refund": {
+   "repeat_check": {
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "credit": {
+   "repeat_check": {
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "warranty": {
+   "repeat_check": {
+    "identical": 20,
+    "of": 20
+   }
+  },
+  "priority": {
+   "repeat_check": {
+    "identical": 20,
+    "of": 20
+   }
+  }
+ }
+}

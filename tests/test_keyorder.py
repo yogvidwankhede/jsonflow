@@ -112,6 +112,10 @@ class Analysis(unittest.TestCase):
         self.assertEqual(20, summary["models"]["other"]["k1"]["n"])
         self.assertEqual(1.0, summary["tasks"]["priority"]["difference"])
         self.assertEqual(6, summary["tests_in_family"])
+        vs_free = summary["models"]["other"]["vs_free"]
+        self.assertEqual(0.0, vs_free["decision_first"]["difference"])
+        self.assertEqual(-1.0, vs_free["dependent_first"]["difference"])
+        self.assertIn("Schema against no schema", keyorder.tables(summary))
         self.assertEqual(1.0, summary["models"]["other"]["strict"]["decision_first"])
         self.assertIn("priority", keyorder.tables(summary))
         self.assertIn("<svg", keyorder.figure(summary))
@@ -122,6 +126,17 @@ class Analysis(unittest.TestCase):
         self.assertEqual(config["models"], keyorder.select(config, None))
         with self.assertRaisesRegex(ValueError, "a b"):
             keyorder.select(config, ["a b"])
+
+
+class CommittedResults(unittest.TestCase):
+    """The committed tables must be what the committed raw replies produce."""
+
+    def test_committed_summary_matches_raw_replies(self):
+        root = Path(__file__).resolve().parents[1] / "results" / "key_order"
+        committed = json.loads((root / "summary.json").read_text())
+        self.assertEqual(committed, json.loads(json.dumps(keyorder.summarize(root))))
+        self.assertEqual((root / "tables.md").read_text(), keyorder.tables(committed))
+        self.assertEqual((root / "figure.svg").read_text(), keyorder.figure(committed))
 
 
 if __name__ == "__main__":

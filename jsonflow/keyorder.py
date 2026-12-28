@@ -161,6 +161,10 @@ def summarize(root):
             "k1": estimate([effect(row) for _, row in rows]),
             "strict": {mode: rate(mode) for mode in MODES},
             "lenient": {mode: rate(mode, "lenient") for mode in MODES},
+            "vs_free": {mode: estimate([mean(row["replies"][f"{w}/{o}/{mode}"]["strict"]
+                                             - row["replies"][f"{w}/{o}/free"]["strict"]
+                                             for w in WORDINGS for o in ORDERS) for _, row in rows])
+                        for mode in MODES if mode != "free"},
             "by_wording": {x: rate("decision_first", where=lambda t, w, o: w == x)
                            - rate("dependent_first", where=lambda t, w, o: w == x) for x in WORDINGS},
             "by_prompt_order": {x: rate("decision_first", where=lambda t, w, o: o == x)
@@ -214,6 +218,9 @@ def tables(summary):
            "## Lenient correct by output mode (%, exploratory)\n",
            table(["Model", "No schema", "Schema, decision first", "Schema, dependent first"],
                  [[m, *(percent(v["lenient"][x]) for x in MODES)] for m, v in models.items()]),
+           "## Schema against no schema (points [95% CI], unadjusted, exploratory)\n",
+           table(["Model", "Decision first - no schema", "Dependent first - no schema"],
+                 [[m, *(points(v["vs_free"][x]) for x in MODES if x != "free")] for m, v in models.items()]),
            "## Strict correct by model and task (%, exploratory)\n",
            table(["Model", "Task", "No schema", "Decision first", "Dependent first"],
                  [[m, t, *(percent(r[x]) for x in MODES)] for m, v in models.items() for t, r in v["by_task"].items()]),

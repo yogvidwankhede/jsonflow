@@ -1,0 +1,535 @@
+{
+ "tests_in_family": 10,
+ "models": {
+  "Qwen3-0.6B": {
+   "k1": {
+    "difference": 0.1125,
+    "n": 400,
+    "p": 9.99990000099999e-06,
+    "ci": [
+     0.078125,
+     0.148125
+    ],
+    "p_holm": 9.999900000999991e-05
+   },
+   "strict": {
+    "free": 0.28375,
+    "decision_first": 0.365,
+    "dependent_first": 0.2525
+   },
+   "lenient": {
+    "free": 0.28375,
+    "decision_first": 0.365,
+    "dependent_first": 0.2525
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.08125,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      0.06375,
+      0.099375
+     ]
+    },
+    "dependent_first": {
+     "difference": -0.03125,
+     "n": 400,
+     "p": 0.00898991010089899,
+     "ci": [
+      -0.05375,
+      -0.00875
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": 0.10499999999999998,
+    "and": 0.12
+   },
+   "by_prompt_order": {
+    "dependent_first": 0.17375,
+    "decision_first": 0.05125000000000002
+   },
+   "by_task": {
+    "refund": {
+     "free": 0.2775,
+     "decision_first": 0.3775,
+     "dependent_first": 0.2225
+    },
+    "credit": {
+     "free": 0.1175,
+     "decision_first": 0.1275,
+     "dependent_first": 0.1525
+    },
+    "warranty": {
+     "free": 0.47,
+     "decision_first": 0.51,
+     "dependent_first": 0.46
+    },
+    "priority": {
+     "free": 0.27,
+     "decision_first": 0.445,
+     "dependent_first": 0.175
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.0475,
+    "decision_first": 0.945
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  },
+  "Qwen3-0.6B-4bit": {
+   "k1": {
+    "difference": -0.021875,
+    "n": 400,
+    "p": 0.12122878771212288,
+    "ci": [
+     -0.048125,
+     0.00375
+    ],
+    "p_holm": 0.12122878771212288
+   },
+   "strict": {
+    "free": 0.281875,
+    "decision_first": 0.306875,
+    "dependent_first": 0.32875
+   },
+   "lenient": {
+    "free": 0.281875,
+    "decision_first": 0.306875,
+    "dependent_first": 0.32875
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.025,
+     "n": 400,
+     "p": 0.0004599954000459995,
+     "ci": [
+      0.011875,
+      0.03875
+     ]
+    },
+    "dependent_first": {
+     "difference": 0.046875,
+     "n": 400,
+     "p": 5.999940000599994e-05,
+     "ci": [
+      0.025,
+      0.069375
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": -0.0025000000000000022,
+    "and": -0.04125000000000001
+   },
+   "by_prompt_order": {
+    "dependent_first": -0.03875000000000001,
+    "decision_first": -0.0050000000000000044
+   },
+   "by_task": {
+    "refund": {
+     "free": 0.3375,
+     "decision_first": 0.3575,
+     "dependent_first": 0.4675
+    },
+    "credit": {
+     "free": 0.0375,
+     "decision_first": 0.01,
+     "dependent_first": 0.0825
+    },
+    "warranty": {
+     "free": 0.485,
+     "decision_first": 0.51,
+     "dependent_first": 0.495
+    },
+    "priority": {
+     "free": 0.2675,
+     "decision_first": 0.35,
+     "dependent_first": 0.27
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.08875,
+    "decision_first": 0.94375
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  },
+  "Qwen3.5-0.8B": {
+   "k1": {
+    "difference": 0.095625,
+    "n": 400,
+    "p": 0.00021999780002199978,
+    "ci": [
+     0.046875,
+     0.144375
+    ],
+    "p_holm": 0.0010999890001099988
+   },
+   "strict": {
+    "free": 0.39125,
+    "decision_first": 0.416875,
+    "dependent_first": 0.32125
+   },
+   "lenient": {
+    "free": 0.39125,
+    "decision_first": 0.416875,
+    "dependent_first": 0.32125
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.025625,
+     "n": 400,
+     "p": 0.07297927020729793,
+     "ci": [
+      -0.00125,
+      0.053125
+     ]
+    },
+    "dependent_first": {
+     "difference": -0.07,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      -0.095,
+      -0.044375
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": 0.08250000000000002,
+    "and": 0.10875000000000001
+   },
+   "by_prompt_order": {
+    "dependent_first": 0.05125000000000002,
+    "decision_first": 0.14
+   },
+   "by_task": {
+    "refund": {
+     "free": 0.5375,
+     "decision_first": 0.5625,
+     "dependent_first": 0.4325
+    },
+    "credit": {
+     "free": 0.05,
+     "decision_first": 0.0325,
+     "dependent_first": 0.0625
+    },
+    "warranty": {
+     "free": 0.48,
+     "decision_first": 0.6175,
+     "dependent_first": 0.28
+    },
+    "priority": {
+     "free": 0.4975,
+     "decision_first": 0.455,
+     "dependent_first": 0.51
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.0,
+    "decision_first": 1.0
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  },
+  "Qwen3.5-0.8B-4bit": {
+   "k1": {
+    "difference": 0.108125,
+    "n": 400,
+    "p": 9.99990000099999e-06,
+    "ci": [
+     0.06625,
+     0.15
+    ],
+    "p_holm": 9.999900000999991e-05
+   },
+   "strict": {
+    "free": 0.321875,
+    "decision_first": 0.371875,
+    "dependent_first": 0.26375
+   },
+   "lenient": {
+    "free": 0.321875,
+    "decision_first": 0.371875,
+    "dependent_first": 0.26375
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.05,
+     "n": 400,
+     "p": 1.999980000199998e-05,
+     "ci": [
+      0.025625,
+      0.074375
+     ]
+    },
+    "dependent_first": {
+     "difference": -0.058125,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      -0.080625,
+      -0.035625
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": 0.1375,
+    "and": 0.07875000000000004
+   },
+   "by_prompt_order": {
+    "dependent_first": 0.09375,
+    "decision_first": 0.1225
+   },
+   "by_task": {
+    "refund": {
+     "free": 0.5075,
+     "decision_first": 0.525,
+     "dependent_first": 0.48
+    },
+    "credit": {
+     "free": 0.005,
+     "decision_first": 0.0,
+     "dependent_first": 0.0125
+    },
+    "warranty": {
+     "free": 0.475,
+     "decision_first": 0.63,
+     "dependent_first": 0.28
+    },
+    "priority": {
+     "free": 0.3,
+     "decision_first": 0.3325,
+     "dependent_first": 0.2825
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.0,
+    "decision_first": 1.0
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  },
+  "Qwen3.5-9B-4bit": {
+   "k1": {
+    "difference": 0.0725,
+    "n": 400,
+    "p": 9.99990000099999e-06,
+    "ci": [
+     0.04625,
+     0.1
+    ],
+    "p_holm": 9.999900000999991e-05
+   },
+   "strict": {
+    "free": 0.894375,
+    "decision_first": 0.9,
+    "dependent_first": 0.8275
+   },
+   "lenient": {
+    "free": 0.894375,
+    "decision_first": 0.9,
+    "dependent_first": 0.8275
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.005625,
+     "n": 400,
+     "p": 0.03451965480345197,
+     "ci": [
+      0.00125,
+      0.010625
+     ]
+    },
+    "dependent_first": {
+     "difference": -0.066875,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      -0.093125,
+      -0.041875
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": 0.05125000000000002,
+    "and": 0.09375
+   },
+   "by_prompt_order": {
+    "dependent_first": 0.06499999999999995,
+    "decision_first": 0.07999999999999996
+   },
+   "by_task": {
+    "refund": {
+     "free": 1.0,
+     "decision_first": 1.0,
+     "dependent_first": 1.0
+    },
+    "credit": {
+     "free": 0.6625,
+     "decision_first": 0.685,
+     "dependent_first": 0.6225
+    },
+    "warranty": {
+     "free": 0.9325,
+     "decision_first": 0.9325,
+     "dependent_first": 0.9675
+    },
+    "priority": {
+     "free": 0.9825,
+     "decision_first": 0.9825,
+     "dependent_first": 0.72
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.7625,
+    "decision_first": 1.0
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  },
+  "SmolLM2-135M-Instruct": {
+   "k1": {
+    "difference": -0.030625,
+    "n": 400,
+    "p": 0.02964970350296497,
+    "ci": [
+     -0.0575,
+     -0.00375
+    ],
+    "p_holm": 0.05929940700592994
+   },
+   "strict": {
+    "free": 0.00125,
+    "decision_first": 0.1675,
+    "dependent_first": 0.198125
+   },
+   "lenient": {
+    "free": 0.001875,
+    "decision_first": 0.1675,
+    "dependent_first": 0.198125
+   },
+   "vs_free": {
+    "decision_first": {
+     "difference": 0.16625,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      0.1375,
+      0.195625
+     ]
+    },
+    "dependent_first": {
+     "difference": 0.196875,
+     "n": 400,
+     "p": 9.99990000099999e-06,
+     "ci": [
+      0.1625,
+      0.23375
+     ]
+    }
+   },
+   "by_wording": {
+    "comma": -0.0037500000000000033,
+    "and": -0.057499999999999996
+   },
+   "by_prompt_order": {
+    "dependent_first": -0.09999999999999999,
+    "decision_first": 0.03875000000000001
+   },
+   "by_task": {
+    "refund": {
+     "free": 0.0,
+     "decision_first": 0.0125,
+     "dependent_first": 0.03
+    },
+    "credit": {
+     "free": 0.0,
+     "decision_first": 0.2025,
+     "dependent_first": 0.29
+    },
+    "warranty": {
+     "free": 0.005,
+     "decision_first": 0.28,
+     "dependent_first": 0.1225
+    },
+    "priority": {
+     "free": 0.0,
+     "decision_first": 0.175,
+     "dependent_first": 0.35
+    }
+   },
+   "free_decision_first": {
+    "dependent_first": 0.3125,
+    "decision_first": 0.23375
+   },
+   "errors": 0,
+   "repeat_check": {
+    "identical": 80,
+    "of": 80
+   }
+  }
+ },
+ "tasks": {
+  "refund": {
+   "difference": 0.03375,
+   "n": 100,
+   "p": 0.005909940900590994,
+   "ci": [
+    0.01,
+    0.0575
+   ],
+   "p_holm": 0.017729822701772983
+  },
+  "credit": {
+   "difference": -0.0275,
+   "n": 100,
+   "p": 0.003759962400375996,
+   "ci": [
+    -0.045,
+    -0.009583333333333334
+   ],
+   "p_holm": 0.015039849601503985
+  },
+  "warranty": {
+   "difference": 0.14583333333333334,
+   "n": 100,
+   "p": 9.99990000099999e-06,
+   "ci": [
+    0.10541666666666666,
+    0.18541666666666667
+   ],
+   "p_holm": 9.999900000999991e-05
+  },
+  "priority": {
+   "difference": 0.07208333333333333,
+   "n": 100,
+   "p": 9.99990000099999e-06,
+   "ci": [
+    0.04458333333333333,
+    0.09875
+   ],
+   "p_holm": 9.999900000999991e-05
+  }
+ },
+ "verdict_models": "generalises",
+ "verdict_tasks": 3
+}
