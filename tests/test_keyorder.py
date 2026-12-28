@@ -116,6 +116,13 @@ class Analysis(unittest.TestCase):
         self.assertIn("priority", keyorder.tables(summary))
         self.assertIn("<svg", keyorder.figure(summary))
 
+    def test_unknown_model_name_is_an_error(self):
+        config = {"models": [{"name": "a"}, {"name": "b"}]}
+        self.assertEqual([{"name": "b"}], keyorder.select(config, ["b"]))
+        self.assertEqual(config["models"], keyorder.select(config, None))
+        with self.assertRaisesRegex(ValueError, "a b"):
+            keyorder.select(config, ["a b"])
+
 
 if __name__ == "__main__":
     unittest.main()

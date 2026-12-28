@@ -273,6 +273,14 @@ def write(root):
     print(tables(summary))
 
 
+def select(settings, names):
+    """The configured models to run. A name that matches nothing would otherwise run nothing and exit 0."""
+    unknown = sorted(set(names or []) - {m["name"] for m in settings["models"]})
+    if unknown:
+        raise ValueError(f"unknown model(s): {', '.join(unknown)}")
+    return [m for m in settings["models"] if not names or m["name"] in names]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
@@ -285,10 +293,9 @@ def main():
     if a.command == "analyze":
         return write(a.root)
     settings = json.loads(Path(a.config).read_text())
-    for model in settings["models"]:
-        if not a.models or model["name"] in a.models:
-            with reproduce.served(settings, model, a.port) as url:
-                run_model(url, settings, model)
+    for model in select(settings, a.models):
+        with reproduce.served(settings, model, a.port) as url:
+            run_model(url, settings, model)
 
 
 if __name__ == "__main__":
