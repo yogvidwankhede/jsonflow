@@ -13,5 +13,9 @@ pilot-check:
 
 tables:
 	python3 -m jsonflow.analyze --root results/v2
+	python3 -m jsonflow.keyorder analyze results/key_order
 
-.PHONY: test smoke reproduce pilot-check tables
+key-order:
+	python3 -m jsonflow.keyorder run configs/key_order.json
+
+.PHONY: test smoke reproduce pilot-check tables key-order

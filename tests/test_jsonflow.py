@@ -145,7 +145,8 @@ class Config(unittest.TestCase):
 
     def test_committed_configs_are_valid_and_match_the_plan(self):
         for path in sorted((self.ROOT / "configs").glob("*.json")):
-            config.load(path)
+            if path.name != "key_order.json":  # read by jsonflow.keyorder, checked in its tests
+                config.load(path)
         v2 = config.load(self.ROOT / "configs" / "v2.json")
         self.assertEqual((100, 2026, 768), (v2["n"], v2["seed"], v2["max_tokens"]))
         self.assertEqual(list(arms.ARMS), v2["arms"])

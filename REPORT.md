@@ -124,8 +124,9 @@ facts, in the pilot's prompt wording and in this run's
 
 A likely reading is that committing to a total before deciding eligibility is what hurts, which
 would be a narrow form of "no room to reason": the boolean acts as one step of reasoning. This
-rests on one model, one task and an arm added after looking at replies, so it is a lead to test,
-not a result.
+rested on one model, one task and an arm added after looking at replies. It was then tested as
+planned: the effect appears in some models and tasks and reverses in others
+([docs/writeup.md](docs/writeup.md)).
 
 ## Deviations from the plan
 - **Model loading.** One model could not be served offline by repository name, so the harness
